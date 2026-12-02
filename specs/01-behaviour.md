@@ -1,6 +1,6 @@
 # 01 — App behaviour
 
-What the app does. Each screen is drawn on the real bar before it is coded: [ui-mockups/](ui-mockups/) holds the scripts that draw the candidates from the PC (`04-fun/proto.py` plays a song and draws a front display live, `05-back/back.py` does the same for the back).
+What the app does. Each screen is checked on the real bar, with the capture scripts in [scripts/](../scripts/) ([10](10-quality.md)).
 
 ## Displays (setting `display`, OK cycles them during a song)
 
@@ -23,23 +23,23 @@ Code: `src/main.ts` (screens and flow), `src/display.ts` (display sender) and `s
 - The last song played is remembered in `localStorage` (`song` = id), written once per song started.
 
 ### 2. Playing
-- The clock starts with the sound (`t0`, see Sync model). From Start until the first count-in, the list's screen stays on (artist and title, without the position): list → 3-2-1 → song, with no screen in between. If the play call fails: `Audio error` for 2 s, then the list.
+- The clock starts with the sound (`t0`, see Sync model). A song with an **opening** ([02](02-design.md#openings)) sends it with the play request: its scene fills the stage from Start until the count-in's "1", the app adds only the "3" and the "2" over it (comet: the amber digit at x 1, the first line dimmed after it from the "2"; giant words: the digit at x 1), and the scene's spark lands where the comet starts bouncing on the "1"; from there the count-in is the display's own. A song without one keeps the list's screen (artist and title, without the position) until the first count-in: list → 3-2-1 → song, with no screen in between. If the play call fails: `Audio error` for 2 s, then the list.
 - One `setInterval` at 40 ms asks for a frame; the display sender keeps one draw in flight and builds the next frame only when it sends it. It sends only the elements that changed, and parks the removed ones at x = −4000 (never a DELETE between frames: it would flash a blank screen).
 - **Count-in** (always): before the first line, and after an instrumental gap of at least 3 counts, the last 3 counts are counted in on the song's beat (a dotted quarter in 6/8; every other beat when a beat is shorter than 450 ms, so a fast song's 3-2-1 stays readable; 1 s for a song without a tempo), each display in its own way (see Displays). The screen is blank only after the last line (until BRAVO) and, in giant words, before a count-in. No filler screen between lines: it would read as a glitch.
 - **Lyrics**: see "Displays" above. OK switches between the two displays for this song.
 - No progress bar on the front: row 15 is kept for descenders (anything else touching it looks cut off).
-- Wheel: volume ±5 (`AudioVolumeSet` with `silent: 1`, starting from `AudioVolumeGet`: without it the bar plays a volume-change sound that replaces the song, [04](04-platform.md)), shown as `VOL 60` in an opaque black column over the full height for 1 s, the comet hidden meanwhile (the bar draws the star over the box whatever the `z_index`).
+- Wheel: volume ±5 (`AudioVolumeSet` with `silent: 1`, starting from `AudioVolumeGet`: without it the bar plays a volume-change sound that replaces the song, [04](04-platform.md)), shown as `VOL 60` with a thin amber gauge, in a box of the stage's own dark tone over the full height, for 1 s, the comet hidden meanwhile (the bar draws the star over the box whatever the `z_index`).
 - **Start** or **Back**: `AudioStop`, then back to the list.
 
 ### 3. End of song
-- At `t0 + durationMs`: the **rainbow wave**. The letters of `BRAVO!` (`extra_large`) drop in one by one every 120 ms, bounce on a sine wave (±2 px) with cycling rainbow colours, while sparkle pixels appear. At 2.6 s a white flash leaves `BRAVO!` in amber on screen. Total 3.2 s. The stock sound `shared/sounds/calendar_event_starts.snd` plays, then the list comes back.
+- At `t0 + durationMs`: **BRAVO!**, a firmware animation over the song's stage ([02](02-design.md#bravo)), sent once: the letters drop in with a bounce in rainbow hues, confetti falls, a soft flash turns them gold. 3.2 s. The stock sound `shared/sounds/calendar_event_starts.snd` plays, then the list comes back.
 
 ## Back display (160×80)
 
 The bar has a screen on each side; the back shows the lyrics too, for whoever sits behind it (a whole open space can sing along). It is greyscale, so brightness carries the meaning ([02](02-design.md)), and the right 12 px are under the system icons. Nothing on the back moves between syllables: motion there (a comet) would cost the front its frame rate, its rainbow streak and a smooth BRAVO.
 - **Song list**: `KARAOKE` and a rule on top, then five titles in `bold`: the chosen one white after a `>`, two neighbours dimmed on each side (no repeats with fewer than five songs). A title too wide is cut by the icons, the chosen one included (the front shows it whole).
 - **Playing** (both front displays): the song title and a progress rule on top; the line just sung, faint; the current line, wrapped on up to two balanced rows (`r` in the build), filling from grey to white syllable by syllable; then the lines to come, dimmed, as many as fit. During a count-in the digit stands before the current line, dimmed, or above it (in the past line's place) when the line would otherwise reach the icons. From Start to the first count-in it already shows the first lines, to read ahead.
-- **End**: the letters of `BRAVO!` drop in like the front's, then a wave of light runs through them (greys for the front's rainbow, stepping every 120 ms to keep the front's frame rate), then the same white flash.
+- **End**: the letters of `BRAVO!` drop in one by one, then a wave of light runs through them (greys for the front's rainbow, stepping every 120 ms to keep the front's frame rate), then the same white flash.
 
 ## Sync model
 
@@ -48,7 +48,7 @@ lineVisibleAt = t0 + line.t + song.offsetMs
 ```
 - `song.offsetMs` (in `song.json`) fixes one song's timing, e.g. a track with a count-in.
 - `t0` is halfway between sending the `AudioPlay` request and its answer, measured on every play: the sound starts while the bar handles the request, so the answer time is late and the request time early. No user offset: the app is calibrated, a user could not judge one.
-- A frame is computed when it is sent, for the moment it will show: now + 150 ms (`DRAW_LEAD_MS`, set by ear on the bar: the text a touch ahead of the voice, in sync from the first line to the last). On the bar, building a frame takes 65–100 ms and drawing it 70–95 ms, both slower towards the end of a song, so the lead is fixed: one that follows the measured draw time would move the lyrics during the song.
+- A frame is computed when it is sent, for the moment it will show: now + a lead per display (`DRAW_LEAD_MS`: 220 ms for the comet, 150 ms for giant words, set by ear on the bar: the text a touch ahead of the voice, in sync from the first line to the last). On the bar (firmware 1.5.1), a comet frame takes ~130 ms to build and ~95 ms to draw, a giant-words frame ~65 and ~75 ms, both slower towards the end of a song, so the lead is fixed: one that follows the measured draw time would move the lyrics during the song.
 - Drift: there is no position API; the bar plays at its nominal 44.1 kHz (a 38.0 s file ends within 100 ms of its length), and the lyrics stay in sync to the end of every bundled song (up to 65 s).
 
 ## Settings (`appmeta/settings.json`)

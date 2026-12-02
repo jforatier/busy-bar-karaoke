@@ -10,6 +10,8 @@ import { parseLrc, toAscii } from './lrc.mjs';
 import { findAudio } from './files.mjs';
 import { render, lyricLines } from './synth.mjs';
 import { splitLine } from './split.mjs';
+import { writeArt } from './art.mjs';
+import { OPENINGS, bravoFrames, openingFrames, writeMoment } from './moments.mjs';
 
 // Text widths are measured here, with the bar's own font metrics, so the app does not carry font maps.
 // Artists are drawn in `small`; titles and lyrics in `bold` (the largest font that leaves rows 0-5 free).
@@ -96,6 +98,8 @@ export function buildSongs() {
   mkdirSync(SOUNDS_DIR, { recursive: true });
 
   const songs = [];
+  const stages = writeArt();
+  writeMoment('bravo', bravoFrames(), 12);
   let totalBytes = 0;
   const ids = readdirSync(SONGS_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
 
@@ -158,11 +162,16 @@ export function buildSongs() {
     const artist = ascii(id, 'artist', meta.artist || lrc.artist || '');
     // The song list puts the artist on the top line, left of the position ("4/4"): it must stop short of it.
     if (width(artist) > ARTIST_MAX_W) console.warn(`songs: songs/${id}: artist "${artist}" is ${width(artist)} px, over ${ARTIST_MAX_W}: shorten it in song.json`);
+    const stage = meta.stage ?? 'default';
+    if (!stages[stage]) throw songError(id, `song.json: unknown stage "${stage}" (one of: ${Object.keys(stages).join(', ')})`);
+    if (meta.opening && !OPENINGS[meta.opening]) throw songError(id, `song.json: unknown opening "${meta.opening}" (one of: ${Object.keys(OPENINGS).join(', ')})`);
     songs.push({
       id,
       title,
       titleW: lyricWidth(title),
       artist,
+      stage,
+      ...stages[stage],
       durationMs,
       offsetMs: (Number(meta.offsetMs) || 0) + lrc.offsetMs,
       countMs,
@@ -172,7 +181,15 @@ export function buildSongs() {
         return { t: l.t, text, w, ...(text ? syllables(l, w, lrc.lines[i + 1]?.t ?? durationMs) : { k: [], c: [] }), r: backRows(text) };
       }),
     });
-    console.log(`songs: ${id} (${(durationMs / 1000).toFixed(1)} s, ${lrc.lines.length} lines)`);
+    // The opening runs from the play call to the count-in's "1", timed on the first sung line (ms of audio); it needs
+    // the whole 3-2-1 before that line.
+    const song = songs[songs.length - 1];
+    const first = song.lines.find((l) => l.text);
+    const L = first ? first.t + song.offsetMs : -1;
+    song.opening = Boolean(meta.opening) && L >= 3 * countMs;
+    if (song.opening) writeMoment(`op_${id}`, openingFrames(meta.opening, L, countMs));
+    else if (meta.opening) console.warn(`songs: songs/${id}: no room for the opening "${meta.opening}" before the first line`);
+    console.log(`songs: ${id} (${(durationMs / 1000).toFixed(1)} s, ${lrc.lines.length} lines${song.opening ? `, opening ${meta.opening}` : ''})`);
   }
 
   const mb = (n) => (n / 1024 / 1024).toFixed(1);
@@ -199,6 +216,12 @@ export interface Song {
   title: string;
   titleW: number;
   artist: string;
+  /** The background, images/stage_<stage>.png; accent colours the credit, tone fills the volume box. */
+  stage: string;
+  accent: string;
+  tone: string;
+  /** True when animations/op_<id>_a|b.anim plays from Start to the count-in's "1" (specs/02). */
+  opening: boolean;
   durationMs: number;
   offsetMs: number;
   /** One count of the 3-2-1 count-in, in ms (the song's beat). */

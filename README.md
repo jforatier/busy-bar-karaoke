@@ -4,11 +4,11 @@
 
 Karaoke on your [BUSY Bar](https://busy.app). The bar plays the backing track through its speaker and lights the lyrics on its 72×16 front display, syllable by syllable, right on the notes, with a count-in on the beat. The back display shows the verse too, so people on both sides of the bar can sing.
 
-![La Cucaracha on the BUSY Bar: the song list, the count-in, then a comet landing on every syllable](docs/media/karaoke.gif)
+![La Cucaracha on the BUSY Bar: its opening scene, the count-in, then a comet landing on every syllable](docs/media/karaoke.gif)
 
 ![The back display during Jingle Bells: the line being sung fills in white, the next lines wait below](docs/media/back.png)
 
-> **Version 1.0.0.** Seven public-domain songs, two displays driven by the music (a comet that lands on every syllable, or giant words), the lyrics on the back display too, a count-in on the beat and an animated finale. Install it from the BUSY Apps Catalog on your bar, or take the `.tgz` from [Releases](https://github.com/jforatier/busy-bar-karaoke/releases). How the app is built and why is in [specs/](specs/00-index.md); changes are in [CHANGELOG.md](CHANGELOG.md).
+> **Version 1.1.0.** Seven public-domain songs, each on its own stage and opening on a little scene of its story; two displays driven by the music (a comet that lands on every syllable, or giant words), the lyrics on the back display too, a count-in on the beat and an animated finale. Install it from the BUSY Apps Catalog on your bar, or take the `.tgz` from [Releases](https://github.com/jforatier/busy-bar-karaoke/releases). How the app is built and why is in [specs/](specs/00-index.md); changes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Songs: public domain only, made here
 

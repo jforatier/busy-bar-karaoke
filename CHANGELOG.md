@@ -6,6 +6,23 @@ Each release opens with **Highlights**, written for people who use the app: they
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-02
+
+### Highlights
+- Every song plays on its own stage: a moonlit street, a snowy night, a Christmas mantel, Naples at dusk, a street party, a cabaret.
+- Each song opens with a little scene that tells its story, from the moon rising over the roofs to a sleigh galloping through the snow, and the comet is born from it on the count-in.
+- A new BRAVO! with confetti, a sharper launcher icon, and the comet's lyrics land right on the voice.
+
+### Added
+- Stages and openings drawn by code at build time (`scripts/art.mjs`, `scripts/moments.mjs`), named in `song.json` with `stage` and `opening`, with tests.
+
+### Changed
+- BRAVO! is a firmware animation over the song's stage; the volume box takes the stage's tone, the song list's credit its accent colour.
+- The launcher icon: a round silver head, a gold collar, a three-tone handle.
+
+### Fixed
+- The comet display drew its frames about 75 ms late on firmware 1.5.1: each display now has its own draw lead (220 ms comet, 150 ms giant words).
+
 ## [1.0.0] - 2026-11-25
 
 ### Highlights
@@ -24,5 +41,6 @@ Each release opens with **Highlights**, written for people who use the app: they
 - `npm run preview <song-id>` renders a score to a WAV file, to listen while writing it.
 - `CHANGELOG.md` with a checker (`npm run changelog`) used by CI and the release workflow.
 
-[Unreleased]: https://github.com/jforatier/busy-bar-karaoke/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/jforatier/busy-bar-karaoke/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/jforatier/busy-bar-karaoke/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/jforatier/busy-bar-karaoke/releases/tag/1.0.0

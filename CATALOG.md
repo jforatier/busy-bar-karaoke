@@ -19,7 +19,7 @@ Seven songs everyone knows, all in the public domain, with backing tracks made b
 - *Jingle Bells*, *We Wish You a Merry Christmas*, *Silent Night*
 - *Au clair de la lune*
 
-A 3-2-1 count-in on the beat gets you ready, and a **BRAVO!** wave closes every song.
+Each song plays on its own stage (a moonlit street, a snowy night, Naples at dusk, a cabaret) and opens on a little scene that tells its story: the moon rises over the roofs, a sleigh gallops through the snow, a funicular climbs Vesuvius. The comet is born from the scene on the 3-2-1 count-in, which ticks on the beat, and a **BRAVO!** with confetti closes every song.
 
 ## Controls
 

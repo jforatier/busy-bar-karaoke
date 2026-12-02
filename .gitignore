@@ -12,6 +12,8 @@ songs/*
 !songs/la-cucaracha/
 !songs/can-can/
 src/sounds/
+src/images/
+src/animations/
 src/songs.gen.ts
 
 # Yarn 2+ install state, rebuilt on every install
@@ -32,4 +34,7 @@ src/songs.gen.ts
 TODO.md
 *.local.md
 __pycache__/
-/specs/ui-mockups
+
+# Local only: design rounds on the bar and the promotion plan
+/specs/ui-mockups/
+/specs/21-promotion.md

@@ -13,11 +13,9 @@ const LEAD_MS = Number.POSITIVE_INFINITY;
 const WHITE = "#FFFFFFFF";
 const DIM = "#FFFFFF66";
 const AMBER = "#FFB000FF";
-const CYAN = "#3DDCFFFF";
 const PINK = "#FF3D8BFF";
 const RAINBOW = ["#FF3D8BFF", "#FFB000FF", "#FFE14DFF", "#3DDC84FF", "#3DDCFFFF", "#B04DFFFF"];
-const SPARKLE = [WHITE, AMBER, CYAN, PINK];
-/** "BRAVO!" in extra_large: letter widths, measured with busy-lib textWidth. */
+/** "BRAVO!" in extra_large on the back: letter widths, measured with busy-lib textWidth. */
 const BRAVO: [string, number][] = [["B", 8], ["R", 8], ["A", 8], ["V", 9], ["O", 8], ["!", 3]];
 /** The comet's head, a 3×3 star. */
 const STAR = "! XPM2\n3 3 2 1\n. c None\nW c #FFFFFF\n.W.\nWWW\n.W.\n";
@@ -66,11 +64,12 @@ async function loadSettings(): Promise<Display> {
 }
 
 /**
- * A frame is computed for the moment it will show: now + this. Building a frame takes 65–100 ms on the bar and drawing
- * it 70–95 ms; 150 ms is set by ear, the text a touch ahead of the voice. Fixed: following the measured draw time would
- * move the lyrics during a song, as both get slower towards its end.
+ * A frame is computed for the moment it will show: now + this, per display, about what building and drawing one of its
+ * frames takes on the bar (firmware 1.5.1): ~225 ms for the comet (its streak), ~140 ms for giant words. Set by ear, the
+ * text a touch ahead of the voice. Fixed: following the measured draw time would move the lyrics during a song, as both
+ * get slower towards its end.
  */
-const DRAW_LEAD_MS = 150;
+const DRAW_LEAD_MS: Record<Display, number> = { comet: 220, words: 150 };
 
 // ---------- State ----------
 
@@ -87,8 +86,19 @@ let volume = 50;
 let volumeUntil = 0;
 let listSince = 0; // when the current title came on screen, for its marquee
 let timer: ReturnType<typeof setInterval> | undefined;
+let plays = 0; // alternates the one-shot animations' copies: the bar does not replay the path already shown
+let opening: El | undefined; // this play's opening animation, when the song has one
+let firstLine = 0; // the song's first sung line
+let bravo: El | undefined;
 
 // ---------- Screens ----------
+
+/** The song's stage (specs/02), one element object per song: passed again unchanged, the display sender skips it. */
+const stages: Record<string, El> = {};
+function stageOf(s: Song): El {
+  if (!stages[s.id]) stages[s.id] = { id: "bg", type: "image", path: `images/stage_${s.stage}.png`, x: 0, y: 0, align: "top_left", z_index: 0 };
+  return stages[s.id];
+}
 
 /**
  * Song list (specs/02): the artist, dimmed, and the position on the top line (`small` at y -1, caps on rows 1-5); the
@@ -98,10 +108,11 @@ let timer: ReturnType<typeof setInterval> | undefined;
 function listFrame(now: number): El[] {
   const s = SONGS[index];
   const els = [
+    stageOf(s),
     text("title", s.title, "bold", marqueeX(s.titleW, now - listSince), LYRIC_Y, WHITE),
     text("pos", `${index + 1}/${SONGS.length}`, "small", 71, -1, AMBER, { align: "top_right" }),
   ];
-  if (s.artist) els.push(text("artist", s.artist, "small", 1, -1, DIM));
+  if (s.artist) els.push(text("artist", s.artist, "small", 1, -1, s.accent));
   return els;
 }
 
@@ -118,13 +129,13 @@ function lyric(line: Line, e: number, focus: number): { els: El[]; x: number } {
     x,
     els: [
       text("lyr", line.text, "bold", x, LYRIC_Y, LYRIC),
-      text("sung", sung || " ", "bold", x, LYRIC_Y, SUNG, { z_index: 1 }),
+      text("sung", sung || " ", "bold", x, LYRIC_Y, SUNG, { z_index: 3 }),
     ],
   };
 }
 
 /**
- * A: a comet hops from syllable to syllable, landing on each one on its note, a rainbow streak behind it.
+ * Comet: a comet hops from syllable to syllable, landing on each one on its note, a rainbow streak behind it.
  * During the count-in the digit stands at the start of the lyric row, the line to come dimmed after it, and the comet
  * bounces on the digit, landing on each count; after "1" it leaps onto the first syllable.
  */
@@ -144,7 +155,7 @@ function cometFrame(i: number, e: number, count = 0): El[] {
     els = [
       text("big", String(count), "bold", 1, LYRIC_Y, AMBER),
       text("lyr", line.text, "bold", 10, LYRIC_Y, DIM),
-      text("sung", " ", "bold", 10, LYRIC_Y, SUNG, { z_index: 1 }),
+      text("sung", " ", "bold", 10, LYRIC_Y, SUNG, { z_index: 3 }),
     ];
   } else {
     ({ els, x } = lyric(line, e, c.x));
@@ -160,20 +171,22 @@ function cometFrame(i: number, e: number, count = 0): El[] {
     if (seen[`${px},${py}`]) continue;
     seen[`${px},${py}`] = true;
     n++;
-    els.push(rect(`t${n}`, px, py, 1, 2, RAINBOW[n % 6], 2));
+    els.push(rect(`t${n}`, px, py, 1, 2, RAINBOW[n % 6], 4));
   }
-  els.push({ id: "star", type: "xpmbitmap", data: STAR, x: Math.round(x + c.x) - 1, y: Math.round(c.y) - 1, align: "top_left", z_index: 4 });
+  els.push({ id: "star", type: "xpmbitmap", data: STAR, x: Math.round(x + c.x) - 1, y: Math.round(c.y) - 1, align: "top_left", z_index: 5 });
   return els;
 }
 
 /**
- * B: the current word, as big as the bar allows, pops and changes colour on each syllable: the rhythm is in the word
+ * Giant words: the current word, as big as the bar allows, pops and changes colour on each syllable: the rhythm is in the word
  * itself (no pulses at the edges: they disturb the reading). The count-in shows the digit itself.
  */
 function wordsFrame(i: number, e: number, count = 0): El[] {
   const els: El[] = [];
   if (count > 0) {
-    els.push(text("word", String(count), "extra_large", 36, 1, RAINBOW[(3 - count) % 6], { align: "top_mid" }));
+    // After an opening the digit stays at the left, where the scene left room for it.
+    const at = opening && i === firstLine ? { x: 1, align: "top_left" } : { x: 36, align: "top_mid" };
+    els.push(text("word", String(count), "extra_large", at.x, 1, RAINBOW[(3 - count) % 6], { align: at.align }));
     return els;
   }
   if (i < 0) return els;
@@ -189,27 +202,20 @@ function wordsFrame(i: number, e: number, count = 0): El[] {
   return els;
 }
 
-/** The finale, centred on `cx` with its letters at `top`, flashing a w×h screen (the front by default). */
-function bravoFrame(b: number, cx = 36, top = 0, w = 72, h = 16): El[] {
-  if (b > 2600) {
-    return [
-      rect("flash", 0, 0, w, h, b < 2750 ? "#FFFFFFFF" : "#FFFFFF40"),
-      { ...text("b", "BRAVO!", "extra_large", cx, top + 8, AMBER, { z_index: 2 }), align: "center" },
-    ];
-  }
-  const els: El[] = [];
-  let x = cx - 25;
-  BRAVO.forEach(([ch, cw], k) => {
-    if (b >= k * 120) {
-      const dy = Math.round(2 * Math.sin(b / 111 - k * 0.9));
-      els.push(text(`c${k}`, ch, "extra_large", x, top + 1 + dy, RAINBOW[(k + Math.floor(b / 125)) % 6]));
-    }
-    x += cw + 1;
-  });
-  for (let k = 0; k < 4; k++) {
-    els.push(rect(`s${k}`, Math.floor(Math.random() * w), Math.floor(Math.random() * (h - 1)), 1, 1, SPARKLE[Math.floor(Math.random() * 4)], 3));
-  }
+/** The opening's digits (specs/02): over the scene, the "3" and "2" only; from the "1" the count-in is the display's own. */
+function openingFrame(i: number, count: number): El[] {
+  if (count < 2) return [];
+  if (display === "words") return wordsFrame(i, 0, count);
+  const els = [text("big", String(count), "bold", 1, LYRIC_Y, AMBER)];
+  if (count === 2) els.push(text("lyr", song.lines[i].text, "bold", 10, LYRIC_Y, DIM)); // two counts to read it
   return els;
+}
+
+/** One-shot firmware animations, as one element object per path (the display sender then skips it once sent). */
+const animations: Record<string, El> = {};
+function animation(id: string, path: string, z: number): El {
+  if (!animations[path]) animations[path] = { id, type: "animation", path, section: "default", loop: false, x: 0, y: 0, align: "top_left", z_index: z };
+  return animations[path];
 }
 
 // ---------- Back display: the song list, then the verse as a prompter ----------
@@ -267,7 +273,7 @@ function backPlayFrame(e: number, count: number): El[] {
 }
 
 /**
- * The verse seen from behind (design round 5): the line just sung, faint; the current line `i` on one or two rows,
+ * The verse seen from behind: the line just sung, faint; the current line `i` on one or two rows,
  * filling from grey to white syllable by syllable; then the lines to come, dimmed. During a count-in the digit stands
  * before the current line, dimmed. The front's display setting does not change it. No comet here: moving on every
  * frame, it would cost the front its frame rate.
@@ -296,7 +302,7 @@ function backPlay(lines: Line[], i: number, e: number, count: number): El[] {
     const y = B_LINE_Y + m * B_ROW;
     els.push(
       text(`row${m}`, line.text.slice(r.a, r.b), "bold", x0, y, count > 0 ? B_NEXT : B_TO_SING),
-      text(`sung${m}`, sung.slice(r.a, r.b).trimEnd() || " ", "bold", x0, y, WHITE, { z_index: 1 }),
+      text(`sung${m}`, sung.slice(r.a, r.b).trimEnd() || " ", "bold", x0, y, WHITE, { z_index: 3 }),
     );
   });
   let y = B_LINE_Y + rows.length * B_ROW + 2;
@@ -317,8 +323,11 @@ function playFrame(now: number): El[] {
   const lines = song.lines;
   const n = countIn(lines, e, song.countMs);
   let els: El[];
-  const first = lines.findIndex((l) => l.text);
-  if (n === 0 && lineAt(lines, e) < first) {
+  const first = firstLine;
+  if (opening && e < lines[first].t - song.countMs) {
+    // The opening plays until the count-in's "1"; the app only adds the "3" and the "2" over it.
+    els = openingFrame(first, n);
+  } else if (n === 0 && lineAt(lines, e) < first) {
     // Until the first count-in, the list screen stays (no "...", no early line): list → 3-2-1 → song.
     els = introFrame(now);
   } else if (n > 0) {
@@ -336,9 +345,16 @@ function playFrame(now: number): El[] {
   if (now < volumeUntil) {
     // Opaque, and the comet hidden meanwhile: the bar draws the star over the box whatever its z_index.
     els = els.filter((el) => el.id !== "star" && !/^t\d/.test(el.id)); // the star and its streak segments t1…t6
-    els.push(rect("volbg", 20, 0, 32, 16, "#000000FF", 8), centered("vol", `VOL ${volume}`, "small", WHITE, { z_index: 9 }));
+    // The box in the stage's own dark tone, a thin amber gauge under the number.
+    els.push(
+      rect("volbg", 18, 0, 36, 16, song.tone, 8),
+      text("vol", `VOL ${volume}`, "small", 36, 1, WHITE, { z_index: 9, align: "top_mid" }),
+      rect("volt", 22, 11, 28, 1, "#FFFFFF33", 9),
+      rect("volf", 22, 11, (28 * volume) / 100, 1, AMBER, 10),
+    );
   }
-  return els.concat(backPlayFrame(e, n));
+  // The opening stays in every frame as the same object: the sender skips it, and a re-sent animation would restart.
+  return [stageOf(song), ...(opening ? [opening] : []), ...els, ...backPlayFrame(e, n)];
 }
 
 const listScreen = (now: number): El[] => listFrame(now).concat(backCached(`list|${index}`, backList));
@@ -350,7 +366,12 @@ const listScreen = (now: number): El[] => listFrame(now).concat(backCached(`list
 function backBravo(b: number): El[] {
   const step = Math.floor(b / 120);
   return backCached(`bravo|${b > 2600 ? (b < 2750 ? -1 : -2) : step}`, () => {
-    if (b > 2600) return bravoFrame(b, 73, 32, BACK_W, 80);
+    if (b > 2600) {
+      return [
+        rect("flash", 0, 0, BACK_W, 80, b < 2750 ? "#FFFFFFFF" : "#FFFFFF40", 1),
+        { ...text("b", "BRAVO!", "extra_large", 73, 40, AMBER, { z_index: 2 }), align: "center" },
+      ];
+    }
     const els: El[] = [];
     let x = 73 - 25;
     BRAVO.forEach(([ch, cw], k) => {
@@ -380,9 +401,10 @@ function tick(): void {
     if (now - t0 >= song.durationMs) {
       mode = "bravo";
       bravoAt = now;
+      bravo = animation("bravo", `animations/bravo_${plays % 2 ? "a" : "b"}.anim`, 10);
       device.AudioPlay({ application_name: APP, stock_path: "shared/sounds/calendar_event_starts.snd" }).catch(report);
     } else {
-      show(() => playFrame(Date.now() + DRAW_LEAD_MS));
+      show(() => playFrame(Date.now() + DRAW_LEAD_MS[display]));
       return;
     }
   }
@@ -390,7 +412,7 @@ function tick(): void {
   if (mode === "bravo") {
     const b = now - bravoAt;
     if (b >= BRAVO_MS) backToList();
-    else show(bravoFrame(b).concat(backBravo(b)));
+    else show([stageOf(song), bravo as El, ...backBravo(b)]);
     return;
   }
   show(listScreen(now)); // only a long title's x changes, so almost nothing is sent
@@ -401,7 +423,12 @@ async function startSong(): Promise<void> {
   mode = "wait";
   display = chosenDisplay;
   rowsOf = [];
-  show(introFrame(Date.now()).concat(backPlayFrame(-song.offsetMs, 0)));
+  plays++;
+  firstLine = song.lines.findIndex((l) => l.text);
+  opening = song.opening ? animation("op", `animations/op_${song.id}_${plays % 2 ? "a" : "b"}.anim`, 1) : undefined;
+  // The opening is sent just before the play request, so the scene starts with the sound (the bar starts the sound
+  // while it handles the request); without one, the list screen stays until the count-in.
+  show((opening ? [stageOf(song), opening] : introFrame(Date.now())).concat(backPlayFrame(-song.offsetMs, 0)));
   try {
     localStorage.setItem("song", song.id); // written once per song: each write rewrites flash
   } catch (err) {

@@ -19,8 +19,8 @@ What protects the app and its users today.
 
 ## Accepted risks
 
-- `npm audit` reports `vite` 8.1.4 (high, `launch-editor` advisories). It only affects Vite's **dev server**, which this project never runs (`busy-cli build` only); nothing of Vite ships in the package. Upgrade when `@busy-app/cli` accepts a fixed Vite.
+- `npm audit` reports the `vite` copy nested in `@busy-app/cli` (8.1.x below 8.1.6: high, dev-server advisories). It only affects Vite's **dev server**, which this project never runs (`busy-cli build` only); nothing of Vite ships in the package. Upgrade when `@busy-app/cli` accepts a fixed Vite.
 
 ## Last audit
 
-2026-11-25, version 1.0.0: `npm audit --omit=dev` 0 vulnerabilities (nothing that ships); the full audit only reports Vite's dev server (see above). `npm outdated`: typescript 7.0.2 and vite 8.3.8 available, the template pins 6.0.3 and 8.1.4. No network code, no secrets in the tree. Earlier audits are in git.
+2026-12-02, version 1.1.0: `npm audit --omit=dev` 0 vulnerabilities (nothing that ships); the full audit only reports Vite's dev server (see above). The project's own Vite is 8.1.6. `npm outdated`: busy-lib 1.0.1, typescript 7.0.2 and vite 8.4.1 available, each a toolchain change to verify on its own on the bar. No network code, no secrets in the tree. Earlier audits are in git.

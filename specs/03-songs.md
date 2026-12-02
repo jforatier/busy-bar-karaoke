@@ -8,7 +8,7 @@ From a song folder to `src/sounds/*.snd` + `src/songs.gen.ts`. Bundled songs are
 songs/
 ├── au-clair-de-la-lune/      ← bundled public-domain song, committed
 │   ├── score.json            ← the arrangement and its lyrics, synthesized at build time
-│   └── song.json             ← title, artist
+│   └── song.json             ← title, artist, stage, opening
 └── my-song/                  ← user songs: the whole folder is git-ignored
     ├── <anything>.mp3        ← the file as downloaded; any format ffmpeg reads
     ├── song.json             ← written by hand from the song page
@@ -18,7 +18,7 @@ songs/
 
 - A folder with a `score.json` is synthesized ([Scores](#scores)). Otherwise the audio is `track.*` if present, otherwise **the only audio file** in the folder (`scripts/files.mjs`). A `.snd` is copied as is; anything else goes through ffmpeg.
 - The folder name is the song id: `[a-z0-9-]`, ≤ 40 chars, so `sounds/<id>.snd` stays within the 64-char audio path limit.
-- `song.json`: `{ "title", "artist", "offsetMs", "bpm" }`. `bpm` is optional and sets the count-in's beat (1 s without it). karaoke-version.com prints it on the song page (*Tempo*, "variable (environ 129 BPM)" → 129).
+- `song.json`: `{ "title", "artist", "offsetMs", "bpm", "stage", "opening" }`. `opening` is optional and names a bundled song's opening scene (`moonrise`, `sleigh`, `tree`, `candle`, `funicular`, `cucarachas`, `kickline`, drawn by `scripts/moments.mjs` and timed on the song's first line and count, [02](02-design.md#openings)); a song whose first line leaves no room for a whole 3-2-1 plays without it, with a build warning. The build also writes the stages to `src/images/` and the openings and BRAVO to `src/animations/` (git-ignored). `stage` is optional and names the song's background (one of `default`, `moonlight`, `snow`, `mantel`, `holy-night`, `naples`, `fiesta`, `cabaret`, drawn by `scripts/art.mjs`, [02](02-design.md#stages)); `default` without it, an unknown name stops the build. `bpm` is optional and sets the count-in's beat (1 s without it). karaoke-version.com prints it on the song page (*Tempo*, "variable (environ 129 BPM)" → 129).
 - karaoke-version.com provides **only the MP3**: no lyrics, no LRC, no metadata file.
 
 ## Lyrics: from lyrics.txt to lyrics.lrc (`npm run sync <id>`)
@@ -49,9 +49,9 @@ songs/
 2. Audio → `src/sounds/<id>.snd`: the score rendered by `scripts/synth.mjs`, or `ffmpeg -ac 1 -af loudnorm=I=-6:TP=-2 -acodec pcm_s16le -f s16le -ar 44100`. This matches the firmware's converter minus its speaker EQ. A 4:48 MP3 converts in ~7 s.
 3. `durationMs = size / 88.2`. A warning is printed if the last lyric is after the end of the audio.
 4. Parse + transliterate the LRC, and **measure each line's width** (and the title's) with `textWidth` from `@busy-app/busy-lib` + `@busy-app/busy-lib/fonts`. The app then needs no font maps at runtime.
-5. Write `src/songs.gen.ts` (git-ignored, imported by `main.ts`): `SONGS: [{ id, title, titleW, artist, durationMs, offsetMs, countMs, lines: [{ t, text, w, k, c, r }] }]`: per line, `w` = its width in `bold`, `k` = `[t0, x0, …, end, w]` (each syllable's start time and the bold width of the text before it, then the end of the last note), `c` = each syllable's first character (a line without a score is one syllable from its time to the next line's), `r` = where the line wraps on the back display (`[i1, x1, …]`, first character and bold x of each row after the first).
+5. Write `src/songs.gen.ts` (git-ignored, imported by `main.ts`): `SONGS: [{ id, title, titleW, artist, stage, accent, tone, opening, durationMs, offsetMs, countMs, lines: [{ t, text, w, k, c, r }] }]`: per line, `w` = its width in `bold`, `k` = `[t0, x0, …, end, w]` (each syllable's start time and the bold width of the text before it, then the end of the last note), `c` = each syllable's first character (a line without a score is one syllable from its time to the next line's), `r` = where the line wraps on the back display (`[i1, x1, …]`, first character and bold x of each row after the first).
 
-Errors stop the build and name the song folder: no audio, invalid id, invalid `song.json`, ffmpeg missing (with an install hint), over the size budget. CI runs the typecheck after the build, which generates the file the app imports.
+Errors stop the build and name the song folder: no audio, invalid id, invalid `song.json` (an unknown `stage` or `opening` included), ffmpeg missing (with an install hint), over the size budget. CI runs the typecheck after the build, which generates the file the app imports.
 
 ## Size budget
 
@@ -87,7 +87,7 @@ A bundled song is a `score.json` we write from the traditional melody ([13](13-l
 | *La Cucaracha* | 4/4, 180, pickup 2 | intro 2, chorus ×2 (8 bars), outro 1 | 25 s |
 | *Can-Can* | 2/4, 160 | intro 4 (room for the count-in), main theme ×2 (16 bars) on "ta", outro 1 | 28 s |
 
-Total 23.7 MB of audio for seven songs, a 21.2 MB package.
+Total 23.7 MB of audio for seven songs, a 21.4 MB package (the art adds ~0.2 MB: raw `.anim` frames compress well).
 
 ## Scripts and tests
 

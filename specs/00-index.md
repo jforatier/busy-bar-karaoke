@@ -1,6 +1,6 @@
 # 00 — Index
 
-> These specs describe **version 1.0.0** (2026-11-25), as it is: no history here. Changes are in [CHANGELOG.md](../CHANGELOG.md), the rest is in git.
+> These specs describe **version 1.1.0** (2026-12-02), as it is: no history here. Changes are in [CHANGELOG.md](../CHANGELOG.md), the rest is in git.
 
 ## Product
 
@@ -31,7 +31,7 @@ It is entered in the BUSY Bar Apps Hackathon (Nov–Dec 2026), category Music ([
 | **Release** | | |
 | 20 | [20-catalog.md](20-catalog.md) | BUSY Apps Catalog submission, contest checklist |
 
-Also: [ui-mockups/](ui-mockups/) (screens captured on the bar, and the scripts that capture them) and the user guide [docs/add-your-songs.md](../docs/add-your-songs.md).
+Also: the capture scripts in [scripts/](../scripts/) (`cap.py` one frame, `record.py` an LED GIF, `watch.py` a long run, `social.py` the social preview, `measure.mjs` text widths) and the user guide [docs/add-your-songs.md](../docs/add-your-songs.md).
 
 ## Decisions
 

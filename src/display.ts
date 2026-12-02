@@ -67,9 +67,12 @@ async function flush(): Promise<void> {
   drawing = false;
 }
 
-/** z_index is always explicit: the bar draws a text without one over a z_index 1 text sent after it (firmware 1.4.1). */
+/**
+ * z_index is always explicit: the bar draws a text without one over a z_index 1 text sent after it (firmware 1.4.1).
+ * Text defaults to 2: above the stage background (0) and a song's opening scene (1).
+ */
 export const text = (id: string, s: string, font: string, x: number, y: number, c: string, extra: object = {}): El => ({
-  id, type: "text", text: s, font, x: Math.round(x), y, align: "top_left", color: c, z_index: 0, ...extra,
+  id, type: "text", text: s, font, x: Math.round(x), y, align: "top_left", color: c, z_index: 2, ...extra,
 });
 
 /** A text centred on the front display. */

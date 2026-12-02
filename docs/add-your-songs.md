@@ -41,9 +41,9 @@ karaoke-version.com gives you the MP3 only: the two small text files are yours t
 - The folder holds exactly one audio file (or name it `track.mp3`).
 - `song.json`, from the song page:
   ```json
-  { "title": "My Song", "artist": "The Artist", "offsetMs": 0, "bpm": 120 }
+  { "title": "My Song", "artist": "The Artist", "offsetMs": 0, "bpm": 120, "stage": "fiesta" }
   ```
-  Accents are fine: the bar only displays ASCII, so `é` becomes `e` automatically. `bpm` is optional: copy the page's *Tempo* (with a variable tempo, its approximate value). It drives the beat indicator of the *ticker* lyric style.
+  Accents are fine: the bar only displays ASCII, so `é` becomes `e` automatically. `bpm` is optional: copy the page's *Tempo* (with a variable tempo, its approximate value). It sets the beat of the 3-2-1 count-in. `stage` is optional too: the background behind the song, one of `default`, `moonlight`, `snow`, `mantel`, `holy-night`, `naples`, `fiesta`, `cabaret` (`default` when you leave it out). The bundled songs also name an `opening`, a scene drawn for each of them: leave it out for your own songs.
 
 ## 3. Type and time the lyrics
 

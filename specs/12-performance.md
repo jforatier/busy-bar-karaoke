@@ -10,8 +10,8 @@ The bar runs JerryScript on a 128 KiB heap, redraws over a local HTTP call, and 
 | Redraw | ≤ 1 draw in flight; only changed elements sent; 40 ms tick; frame built when sent | front comet: star + 6 streak segments + 2 texts; words: 1 text; back: only when the line, syllable, count-in or progress pixel changes | display sender in `display.ts` |
 | Tick | 40 ms `setInterval`, frame recomputed from the clock | cheap when nothing changes | — |
 | Frame cost on the bar | as little as possible per frame | building a frame of ~15 elements: 65–100 ms; a draw: 70–95 ms; both slower towards the end of a song | a localStorage probe over Silent Night |
-| Lyric sync | line visible within ±100 ms of its timestamp | in sync by ear, stable from start to end; audio plays at its nominal rate (a 38.0 s file ends within 100 ms) | wall clock from `audio/play` + 150 ms draw lead |
-| Package | ≤ 25 MB for the published build (bundled songs) | 21.3 MB with seven songs | `ls dist/*.tgz` |
+| Lyric sync | line visible within ±100 ms of its timestamp | in sync by ear, stable from start to end; audio plays at its nominal rate (a 38.0 s file ends within 100 ms) | wall clock from `audio/play` + a draw lead per display (220 ms comet, 150 ms giant words) |
+| Package | ≤ 25 MB for the published build (bundled songs) | 21.4 MB with seven songs and their art | `ls dist/*.tgz` |
 | Install over USB | ≤ 2.5 min for the published build | 14.3 MB in 88 s; 27 MB in 165 s | stage + install API |
 
 ## Levers

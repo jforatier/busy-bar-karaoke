@@ -13,7 +13,7 @@ How the code is kept small and reviewable. The BUSY catalog runs automated check
 | `shared/` | Thin typed wrappers over the device API (from the official template) |
 | `scripts/` | Build-time tools: song generation (run by the build through `vite.config.mjs`), synth and its WAV preview, LRC parsing, line splitting, sync tool, changelog checker, the busy-cli patch |
 | `scripts/*.test.mjs` | Unit tests (`node --test`) |
-| `specs/ui-mockups/` | Design rounds drawn live on the bar from the PC, and the capture scripts |
+| `scripts/cap.py`, `record.py`, `watch.py`, `social.py`, `measure.mjs` | Captures from the bar over USB: one frame, an LED GIF (`docs/media/karaoke.gif`), a long run's changes, the social preview and `docs/media/back.png` from `screenshots/`; text widths from busy-lib's fonts. Python with Pillow, run by hand from the repo root |
 | `.github/` | CI, release and Dependabot workflows; issue forms (bug, song, idea; blank issues off) and the pull request template |
 | `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md` | How to contribute (an issue first, the checks, the AI and song rules), conduct (Contributor Covenant 3.0), private vulnerability reports |
 | `songs/` | Song sources (only public-domain songs are committed) |

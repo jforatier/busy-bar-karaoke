@@ -8,7 +8,7 @@ Sources: the catalog's `CONTRIBUTING.md` and `TERMS.md`, the [official rules](ht
 
 | When (UTC) | What |
 |---|---|
-| 2026-11-13 → 12-07 23:59 | Entry period. The version judged is the one in the PR at the end |
+| 2026-11-13 → 12-07 23:59 | Entry period. The version judged is the one in the catalog at the end; a published app may be updated until then through the catalog's update process (a PR changing its `manifest.yml`: new tag and commit, changelog, screenshots) |
 | 2026-12-10 | The app must be **approved and published** to win or get the promo code |
 | 2026-12-11 | Winners announced on Discord |
 
@@ -29,9 +29,9 @@ Sources: the catalog's `CONTRIBUTING.md` and `TERMS.md`, the [official rules](ht
 | `src/appmeta/manifest.json`: `format_version`, `id`, `name`, `version`, `api_version` | done, id `net.foratier.karaoke` |
 | Icons 8×8 front, 11×11 back | done |
 | Builds from a clean clone with `busy-cli build` alone | done: `vite.config.mjs` generates the songs during the build; checked on a scratch copy of the committable files and by CI |
-| Tested on the latest release firmware or the emulator | done: firmware 1.4.1 on a real bar, and the official emulator (firmware 1.4.1, bar speed) |
-| Screenshots: 1–10 PNG, 72×16 (+ optional back 160×80) | done: `screenshots/front-1.png` (cover: the comet) to `front-4.png` (giant word, song list, BRAVO), captured in the emulator; `back-1.png` (the prompter, the same moment as `front-1`) and `back-2.png` (the song list, as `front-3`), raw captures from the bar with its system icons. The catalog's norm: 3–5 front captures and 1–2 back ones, raw, icons included |
-| `CHANGELOG.md` section `[1.0.0]` with Highlights; manifest and package at `1.0.0`; tag `1.0.0` | done (checker, tests, typecheck, audit and a clean-copy build green); tag at the release commit |
+| Tested on the latest release firmware or the emulator | done: firmware 1.5.1 on a real bar |
+| Screenshots: 1–10 PNG, 72×16 (+ optional back 160×80) | done: `screenshots/front-1.png` (cover: the comet over "Jingle bells") to `front-8.png` (the sleigh opening, a giant word, the funicular, moonrise and candle openings, the song list, BRAVO), raw captures from the bar; `back-1.png` (the prompter, the same moment as `front-1`) and `back-2.png` (the song list, as `front-7`), with the bar's system icons. The catalog's norm: 3–5 front captures and 1–2 back ones, raw, icons included |
+| `CHANGELOG.md` section for the release with Highlights; manifest and package at its version; a tag of the same name | done (checker, tests, typecheck, audit and a clean-copy build green); tag at the release commit |
 | Fork of the catalog with only `applications/net.foratier.karaoke/manifest.yml` added | at submission |
 
 ## Catalog texts and the emulator's check
@@ -45,18 +45,22 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/jforatier/busy-bar-karaoke.git
-    commit_sha: <40 chars>  # tag 1.0.0
+    commit_sha: <40 chars>  # the release tag
 category: music
 short_description: Sing along on your BUSY Bar: synthesized backing tracks and lyrics in sync, with a count-in.
 description: |
   <50–4000 chars: what it does, the songs included (all public domain), controls, settings, how to add your own songs in a private build.>
-changelog: |  # the release's Highlights: node scripts/changelog.mjs notes 1.0.0 --highlights
+changelog: |  # the release's Highlights: node scripts/changelog.mjs notes <version> --highlights
   <user-facing bullets>
 screenshots:
-  - screenshots/front-1.png   # cover: the comet over "In a one-horse open sleigh"
-  - screenshots/front-2.png   # giant words
-  - screenshots/front-3.png   # song list
-  - screenshots/front-4.png   # BRAVO finale
+  - screenshots/front-1.png   # cover: the comet over "Jingle bells"
+  - screenshots/front-2.png   # Jingle Bells' opening: the sleigh, the count-in's 3
+  - screenshots/front-3.png   # giant words
+  - screenshots/front-4.png   # Funiculi's opening: the funicular on Vesuvius
+  - screenshots/front-5.png   # Au clair de la lune's opening: the moon over the roofs
+  - screenshots/front-6.png   # Silent Night's opening: the spark leaves the candle for the comet
+  - screenshots/front-7.png   # song list
+  - screenshots/front-8.png   # BRAVO finale
 back_screenshots:
   - screenshots/back-1.png    # the prompter at the same moment as front-1
   - screenshots/back-2.png    # the song list
