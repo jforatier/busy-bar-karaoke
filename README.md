@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/jforatier/busy-bar-karaoke/actions/workflows/ci.yml/badge.svg)](https://github.com/jforatier/busy-bar-karaoke/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+<p align="center"><a href="docs/media/contest-winners.jpg"><img src="docs/media/award.svg" width="380" alt="BUSY JS Apps Contest 2026: 1st place, Music (the winners board, published by BUSY)"></a></p>
+
 Karaoke on your [BUSY Bar](https://busy.app). The bar plays the backing track through its speaker and lights the lyrics on its 72×16 front display, syllable by syllable, right on the notes, with a count-in on the beat. The back display shows the verse too, so people on both sides of the bar can sing.
 
 ![La Cucaracha on the BUSY Bar: its opening scene, the count-in, then a comet landing on every syllable](docs/media/karaoke.gif)
